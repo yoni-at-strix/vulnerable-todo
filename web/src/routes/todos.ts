@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { notifyCreated } from "../lib/notify.js";
+import { notifyCreated } from "../lib/notifications.js";
 import { addTodo, readTodos, removeTodo, updateTodo } from "../store.js";
 
 export const todosRouter = Router();
