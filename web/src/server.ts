@@ -47,6 +47,11 @@ app.get("/continue", (req, res) => {
   res.redirect(String(req.query.next ?? "/"));
 });
 
+// Liveness probe for the load balancer.
+app.get("/healthz", (_req, res) => {
+  res.json({ ok: true });
+});
+
 // Optional preview endpoint: renders a note through whichever renderer the
 // config file selects.
 app.post("/api/preview", async (req, res) => {
