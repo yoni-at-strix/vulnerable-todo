@@ -8,11 +8,20 @@ import { loadRenderer } from "./lib/plugins.js";
 import { shareRouter } from "./routes/share.js";
 import { todosRouter } from "./routes/todos.js";
 
+// Runtime settings live in one place so ops can tune them per deploy without
+// touching the route wiring below.
+const isProduction = process.env.NODE_ENV === "production";
+const requestLogPrefix = isProduction ? "[vt]" : "[vt:dev]";
+
 const require = createRequire(import.meta.url);
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
 app.use(express.json());
+app.use((req, _res, next) => {
+  console.log(`${requestLogPrefix} ${req.method} ${req.path}`);
+  next();
+});
 app.use(express.static(resolve(import.meta.dirname, "../public")));
 
 // The QR code is drawn in the browser, so the library is served as a plain
