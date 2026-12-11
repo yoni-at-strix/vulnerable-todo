@@ -5,8 +5,10 @@ import express from "express";
 
 import { apiVersion } from "./lib/version.js";
 import { loadRenderer } from "./lib/plugins.js";
+import { adminRouter } from "./routes/admin.js";
 import { shareRouter } from "./routes/share.js";
 import { todosRouter } from "./routes/todos.js";
+import { webhooksRouter } from "./routes/webhooks.js";
 
 // Runtime settings live in one place so ops can tune them per deploy without
 // touching the route wiring below.
@@ -17,6 +19,8 @@ const require = createRequire(import.meta.url);
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
 
+// Webhooks verify signatures over the raw body, so they mount before the JSON parser.
+app.use("/api/webhooks", webhooksRouter);
 app.use(express.json());
 app.use((req, _res, next) => {
   console.log(`${requestLogPrefix} ${req.method} ${req.path}`);
@@ -33,6 +37,7 @@ app.get("/vendor/qrious.js", (_req, res) => {
 
 app.use("/api/todos", todosRouter);
 app.use("/share", shareRouter);
+app.use("/api/admin", adminRouter);
 
 app.get("/api/version", (_req, res) => {
   res.json(apiVersion());
